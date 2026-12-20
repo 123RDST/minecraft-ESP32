@@ -2448,10 +2448,57 @@ static void dumpScreenshot() {
   Serial.println("SHOTEND");
 }
 
+// 串口演示命令：b 开动物背包；w 铺水流/岩浆演示场；a 面前生成一群动物
+static void setupFluidDemo() {
+  bagOpen = false;
+  int bh = (int)feetY;
+  int x0 = (int)floorf(px) + 2, z0 = (int)floorf(pz) - 3;
+  // 7x7 石墙水池：左半水、右半岩浆，中间矮石墙隔开，远端缺口处相遇
+  for (int x = x0 - 1; x <= x0 + 7 && x < MAPW - 1; x++) {
+    for (int z = z0 - 1; z <= z0 + 7 && z < MAPH - 1; z++) {
+      if (x < 1 || z < 1) continue;
+      int id = cellIndex(x, z);
+      if (x == x0 - 1) continue;
+      bool border = (x == x0 + 7 || z == z0 - 1 || z == z0 + 7);
+      bool divider = (z == z0 + 3 && x >= x0 && x <= x0 + 4);
+      if (border) { hmap[id] = (uint8_t)(bh + 2); topmap[id] = B_STONE; }
+      else if (divider) { hmap[id] = (uint8_t)(bh + 1); topmap[id] = B_STONE; }
+      else { hmap[id] = (uint8_t)bh; topmap[id] = B_GRASS; }
+      fluidLevel[id] = 0; tntLitMap[id] = 0;
+    }
+  }
+  for (int x = x0 + 1; x <= x0 + 3; x++) {
+    for (int z = z0 + 1; z <= z0 + 2; z++) { int id = cellIndex(x, z); topmap[id] = B_WATER; fluidLevel[id] = 8; }
+    for (int z = z0 + 4; z <= z0 + 5; z++) { int id = cellIndex(x, z); topmap[id] = B_LAVA; fluidLevel[id] = 8; }
+  }
+  yaw = 0.0f; pitchRad = -0.33f;
+  lightDirty = true; nextFluidMs = millis();
+}
+
+static void setupAnimalDemo() {
+  bagOpen = false;
+  yaw = 0.0f; pitchRad = -0.30f;
+  const uint8_t kinds[5] = {AN_PIG, AN_SHEEP, AN_COW, AN_CHICKEN, AN_PIG};
+  const float fwd[5]  = {4.2f, 4.4f, 6.0f, 3.8f, 5.2f};
+  const float side[5] = {-1.3f, 1.2f, 0.1f, 1.7f, -1.6f};
+  for (int i = 0; i < 5; i++) {
+    int tx = (int)floorf(px + fwd[i]), tz = (int)floorf(pz + side[i]);
+    if (tx < 2 || tx >= MAPW - 2 || tz < 2 || tz >= MAPH - 2) continue;
+    int id = cellIndex(tx, tz);
+    uint8_t bt = topmap[id];
+    if (bt == B_WATER || bt == B_LAVA || fluidLevel[id] > 0) continue;
+    spawnAnimalAt(kinds[i], tx + 0.5f, (float)hmap[id], tz + 0.5f);
+  }
+}
+
 void loop() {
   if (Serial.available()) {
     int ch = Serial.read();
     if (ch == 's' || ch == 'S') dumpScreenshot();
+    else if (ch == 'b' || ch == 'B') { bagOpen = true; bagPage = 3; }
+    else if (ch == 'n' || ch == 'N') bagOpen = false;
+    else if (ch == 'w' || ch == 'W') setupFluidDemo();
+    else if (ch == 'a' || ch == 'A') setupAnimalDemo();
   }
   static uint32_t lastUs = micros();
   static uint32_t lastLogMs = 0, frames = 0;
