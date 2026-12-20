@@ -2434,7 +2434,25 @@ void setup() {
   Serial.printf("spawn=(%.1f, %.1f) ground=%.0f, PSRAM free=%u\n", px, pz, feetY, (unsigned)ESP.getFreePsram());
 }
 
+// 串口发送 s → 把当前 240x240 屏幕帧缓冲（RGB565）导出来，电脑端可转成 PNG
+static void dumpScreenshot() {
+  Serial.println();
+  Serial.printf("SHOT %d %d\n", RW, RH);
+  const uint8_t *p = (const uint8_t *)fb;
+  const uint32_t total = (uint32_t)RW * RH * 2;
+  for (uint32_t i = 0; i < total; i++) {
+    if ((i & 255) == 0) while (Serial.availableForWrite() < 64) yield();
+    Serial.write(p[i]);
+  }
+  Serial.println();
+  Serial.println("SHOTEND");
+}
+
 void loop() {
+  if (Serial.available()) {
+    int ch = Serial.read();
+    if (ch == 's' || ch == 'S') dumpScreenshot();
+  }
   static uint32_t lastUs = micros();
   static uint32_t lastLogMs = 0, frames = 0;
   static uint32_t accWorld = 0, accUi = 0, accBlit = 0, accDraw = 0;
