@@ -2369,7 +2369,7 @@ void setup() {
   Serial.begin(115200);
   delay(250);
   Serial.println();
-  Serial.println("=== BlockCraft / ESP32-S3-Touch-AMOLED-2.16 ===");
+  Serial.println("=== minecraft / ESP32-S3-Touch-AMOLED-2.16 ===");
 
   Wire.begin(PIN_SDA, PIN_SCL);
   Wire.setClock(400000);

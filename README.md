@@ -1,6 +1,6 @@
-# 我的世界-ESP32 · BlockCraft
+# 我的世界-ESP32 · minecraft
 
-在微雪 **ESP32-S3-Touch-AMOLED-2.16** 开发板上运行的类 Minecraft 体素游戏固件，单文件 Arduino 工程（`BlockCraft.ino`），无需电脑即可在板子上游玩。
+在微雪 **ESP32-S3-Touch-AMOLED-2.16** 开发板上运行的类 Minecraft 体素游戏固件，单文件 Arduino 工程（`minecraft.ino`），无需电脑即可在板子上游玩。
 
 | 实机画面（主视角） | 背包 · 动物分类 |
 | --- | --- |
@@ -38,11 +38,11 @@
 ## 目录结构
 
 ```
-src/BlockCraft/BlockCraft.ino   主固件源码
-src/BlockCraft/es8311.c/.h      板载 ES8311 音频编解码驱动（微雪官方例程）
-src/BlockCraft/es8311_reg.h     寄存器定义
-firmware/BlockCraft_app_0x10000.bin     应用区固件，写入地址 0x10000（仅更新游戏）
-firmware/BlockCraft_full_16MB_0x0.bin   全片 16MB 镜像，写入地址 0x0（含引导+分区）
+src/minecraft/minecraft.ino   主固件源码
+src/minecraft/es8311.c/.h      板载 ES8311 音频编解码驱动（微雪官方例程）
+src/minecraft/es8311_reg.h     寄存器定义
+firmware/minecraft_app_0x10000.bin     应用区固件，写入地址 0x10000（仅更新游戏）
+firmware/minecraft_full_16MB_0x0.bin   全片 16MB 镜像，写入地址 0x0（含引导+分区）
 ```
 
 ## 烧录
@@ -51,14 +51,14 @@ firmware/BlockCraft_full_16MB_0x0.bin   全片 16MB 镜像，写入地址 0x0（
 
 ```bash
 # 仅刷应用（保留其他分区）
-python -m esptool -p COM16 -b 921600 write-flash 0x10000 firmware/BlockCraft_app_0x10000.bin
+python -m esptool -p COM16 -b 921600 write-flash 0x10000 firmware/minecraft_app_0x10000.bin
 
 # 整片刷入（覆盖整片 16MB Flash）
-python -m esptool -p COM16 -b 921600 write-flash 0x0 firmware/BlockCraft_full_16MB_0x0.bin
+python -m esptool -p COM16 -b 921600 write-flash 0x0 firmware/minecraft_full_16MB_0x0.bin
 ```
 
 > 端口按实际修改，Windows 常见 `COM16`，Linux 为 `/dev/ttyACM0`。
-> 也可以直接把 `firmware/BlockCraft_app_0x10000.bin` 作为 Arduino CLI 的 `--input-dir` 或按地址烧入。
+> 也可以直接把 `firmware/minecraft_app_0x10000.bin` 作为 Arduino CLI 的 `--input-dir` 或按地址烧入。
 
 ## 从源码编译
 
@@ -69,11 +69,11 @@ python -m esptool -p COM16 -b 921600 write-flash 0x0 firmware/BlockCraft_full_16
    ```
 3. 开发板配置：
    `Flash Size: 16MB`, `Flash Mode: QIO`, `Partition Scheme: Huge APP`, `PSRAM: OPI PSRAM`, `USB CDC On Boot: Enabled`
-4. 用 Arduino IDE 打开 `src/BlockCraft/BlockCraft.ino` 编译上传，或使用 arduino-cli：
+4. 用 Arduino IDE 打开 `src/minecraft/minecraft.ino` 编译上传，或使用 arduino-cli：
 
 ```bash
-arduino-cli compile --fqbn esp32:esp32:esp32s3:FlashSize=16M,FlashMode=qio,PartitionScheme=huge_app,PSRAM=opi,CDCOnBoot=cdc src/BlockCraft
-arduino-cli upload -p COM16 --fqbn esp32:esp32:esp32s3:FlashSize=16M,FlashMode=qio,PartitionScheme=huge_app,PSRAM=opi,CDCOnBoot=cdc src/BlockCraft
+arduino-cli compile --fqbn esp32:esp32:esp32s3:FlashSize=16M,FlashMode=qio,PartitionScheme=huge_app,PSRAM=opi,CDCOnBoot=cdc src/minecraft
+arduino-cli upload -p COM16 --fqbn esp32:esp32:esp32s3:FlashSize=16M,FlashMode=qio,PartitionScheme=huge_app,PSRAM=opi,CDCOnBoot=cdc src/minecraft
 ```
 
 ## 性能参考
